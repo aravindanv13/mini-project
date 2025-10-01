@@ -1,0 +1,25 @@
+# Visual Studio and VS Code
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln.docstates
+
+# Build output
+build/
+Debug/
+Release/
+*.exe
+*.dll
+*.obj
+*.o
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# Other
+*.log
+*.tmp
+*.bak
+Untitled-1.txt
