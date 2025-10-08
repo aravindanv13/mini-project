@@ -20,7 +20,7 @@ void registerUser();
 int loginUser();
 void play();
 void display();
-void deleteSong();
+void deleteSong(char s[1000]); // Add parameter to specify which song to delete
 void clearInputBuffer();
 
 void clearInputBuffer() {
@@ -273,45 +273,46 @@ void insertAfterSong(char s[1000],char newsong[1000]){
     printf("Song \"%s\" inserted after the song \"%s\" successfully ",newsong,s);
 }
 
-void deleteSong() {
-    char song[1000];
-    if(head == NULL) {
-        printf("Playlist is empty. Cannot delete songs.\n");
+void deleteSong(char s[1000]) {
+    if (head == NULL) {
+        printf("Playlist is empty. Nothing to delete.\n");
         return;
     }
-    
-    printf("Enter the song name to delete: ");
-    fgets(song, 1000, stdin);
-    song[strcspn(song, "\n")] = '\0';
-    
-    struct node *temp = head;
-    struct node *start = head;
-    struct node *prev_node = NULL;
-    struct node *next_node = NULL;
-    
+
+    struct node *current = head;
+    struct node *nodeToDelete = NULL;
+
+    // Find the node to delete
     do {
-        if(strcmp(temp->str, song) == 0) {
-            prev_node = temp->prev;
-            next_node = temp->next;
-            if(temp->next == temp) {
-                head = NULL;
-            } else {
-                prev_node->next = next_node;
-                next_node->prev = prev_node;
-                if(temp == head) {
-                    head = next_node;
-                }
-            }
-            
-            free(temp);
-            printf("Song \"%s\" deleted successfully.\n", song);
-            return;
+        if (strcmp(current->str, s) == 0) {
+            nodeToDelete = current;
+            break;
         }
-        temp = temp->next;
-    } while(temp != start);
-    
-    printf("Song \"%s\" not found in the playlist.\n", song);
+        current = current->next;
+    } while (current != head);
+
+    if (nodeToDelete == NULL) {
+        printf("Song \"%s\" not found in the playlist.\n", s);
+        return;
+    }
+
+    // If it's the only node in the list
+    if (nodeToDelete->next == nodeToDelete) {
+        head = NULL;
+    } else {
+        // Bypass the node to delete
+        nodeToDelete->prev->next = nodeToDelete->next;
+        nodeToDelete->next->prev = nodeToDelete->prev;
+        // If we are deleting the head node, move head to the next node
+        if (head == nodeToDelete) {
+            head = nodeToDelete->next;
+        }
+    }
+
+    free(nodeToDelete);
+    printf("Song \"%s\" deleted successfully.\n", s);
 }
+
 
 void play(){
     struct node *current=head;
@@ -410,9 +411,8 @@ int main(){
     
     int choice;
     while(1){
-        printf("\n1.Create a playlist\n2.Insertion of songs\n3.Play the Playlist\n4.Display the songs in the playlist\n5.Delete a song\n6.Exit\n\nEnter the choice: ");
+        printf("\n1.Create a playlist\n2.Insertion of songs\n3.Play the Playlist\n4.Display the songs in the playlist\n5.Delete a song\n6.Exit\nEnter the choice:");
         scanf("%d",&choice);
-        clearInputBuffer();
         switch(choice){
             case 1:
                 head=create(head);
@@ -456,7 +456,12 @@ int main(){
                 display();
                 break;
             case 5:
-                deleteSong();
+                {
+                    char song_to_delete[1000];
+                    printf("Enter the name of the song to delete: ");
+                    scanf(" %[^\n]s", song_to_delete);
+                    deleteSong(song_to_delete);
+                }
                 break;
             case 6:
                 printf("exiting program.\n");
